@@ -1,4 +1,6 @@
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { colors, shadow } from "../../../components/utls/theme";
 
 export default function CardCategory({ id, name, description, deleteCategory }) {
 
@@ -8,23 +10,27 @@ export default function CardCategory({ id, name, description, deleteCategory }) 
 
     return (
         <View style={styles.card}>
-            {/* Contenedor de textos */}
+            <View style={styles.badge}>
+                <Text style={styles.badgeText}>{name?.charAt(0)?.toUpperCase() || "?"}</Text>
+            </View>
+
             <View style={styles.textContainer}>
-                <Text style={styles.title}>{name}</Text>
+                <Text style={styles.title} numberOfLines={1}>{name}</Text>
                 <Text style={styles.description} numberOfLines={2}>
-                    {description}
+                    {description || "Sin descripción"}
                 </Text>
             </View>
 
-            {/* Botón de Eliminar */}
             <Pressable
                 onPress={() => deleteData(id)}
+                hitSlop={8}
+                accessibilityLabel={`Eliminar ${name}`}
                 style={({ pressed }) => [
                     styles.deleteButton,
-                    pressed && styles.deleteButtonPressed // Efecto al presionar
+                    pressed && styles.deleteButtonPressed
                 ]}
             >
-                <Text style={styles.deleteText}>Eliminar</Text>
+                <MaterialIcons name="delete-outline" size={22} color={colors.danger} />
             </Pressable>
         </View>
     )
@@ -32,59 +38,61 @@ export default function CardCategory({ id, name, description, deleteCategory }) 
 
 const styles = StyleSheet.create({
     card: {
-        backgroundColor: '#FFFFFF', // Fondo blanco puro
-        padding: 16,
-        marginTop: 12,
-        borderRadius: 12, // Bordes más redondeados
-        flexDirection: 'row', // Texto a la izquierda, botón a la derecha
+        flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'space-between',
-        
-        // Sombra para Android
-        elevation: 2,
-        // Sombra para iOS
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.05,
-        shadowRadius: 4,
-        
-        // Borde sutil para separar del fondo
+        backgroundColor: colors.surface,
+        padding: 14,
+        marginBottom: 12,
+        borderRadius: 16,
         borderWidth: 1,
-        borderColor: '#F3F4F6',
+        borderColor: colors.border,
+        ...shadow,
     },
-    
-    textContainer: {
-        flex: 1, // Ocupa todo el espacio disponible
-        marginRight: 10, // Espacio para que el texto no choque con el botón
+
+    badge: {
+        width: 48,
+        height: 48,
+        borderRadius: 14,
+        backgroundColor: colors.primarySoft,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginRight: 14,
     },
-    
-    title: {
-        fontSize: 18,
+
+    badgeText: {
+        fontSize: 20,
         fontWeight: '700',
-        color: '#1F2937', // Gris oscuro
-        marginBottom: 4,
+        color: colors.primary,
     },
-    
+
+    textContainer: {
+        flex: 1,
+        marginRight: 10,
+    },
+
+    title: {
+        fontSize: 16,
+        fontWeight: '700',
+        color: colors.text,
+        marginBottom: 2,
+    },
+
     description: {
-        fontSize: 14,
-        color: '#6B7280', // Gris medio
-        lineHeight: 20,
+        fontSize: 13,
+        color: colors.textMuted,
+        lineHeight: 18,
     },
 
     deleteButton: {
-        backgroundColor: '#FEE2E2', // Fondo rojo muy claro
-        paddingVertical: 8,
-        paddingHorizontal: 12,
-        borderRadius: 8,
-    },
-    
-    deleteButtonPressed: {
-        backgroundColor: '#FCA5A5', // Se oscurece un poco al presionar
+        width: 40,
+        height: 40,
+        borderRadius: 12,
+        backgroundColor: colors.dangerSoft,
+        justifyContent: 'center',
+        alignItems: 'center',
     },
 
-    deleteText: {
-        color: '#EF4444', // Rojo vibrante
-        fontWeight: '600',
-        fontSize: 14,
-    }
+    deleteButtonPressed: {
+        backgroundColor: colors.dangerPressed,
+    },
 });

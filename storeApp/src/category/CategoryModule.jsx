@@ -1,8 +1,10 @@
 import axios from "axios";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useEffect, useState } from "react";
-import { FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput } from "react-native";
-import { View } from "react-native";
+import { FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import CardCategory from "./components/listCategory";
+import { colors, shadow } from "../../components/utls/theme";
 
 export default function CategoryModule() {
 
@@ -77,32 +79,42 @@ export default function CategoryModule() {
 
   return (
 
-    <View style={styles.content}>
-      <Text style={styles.title}>LISTADO DE CATEGORIAS</Text>
+    <SafeAreaView style={styles.content} edges={["top"]}>
+      <View style={styles.header}>
+        <Text style={styles.title}>Categorías</Text>
+        <Text style={styles.subtitle}>
+          {categoryList.length} {categoryList.length === 1 ? "categoría registrada" : "categorías registradas"}
+        </Text>
+      </View>
 
-      <ScrollView>
-        <View >
-          <FlatList
-            data={categoryList}
-            keyExtractor={(item) => item._id}
-            renderItem={({ item }) => (
-              <CardCategory
-                id={item._id}
-                name={item.name}
-                description={item.description}
-                deleteCategory={deleteCategory}
-              />
-            )}
-          >
-          </FlatList>
-        </View>
-      </ScrollView>
+      <FlatList
+        data={categoryList}
+        keyExtractor={(item) => item._id}
+        contentContainerStyle={styles.listContent}
+        showsVerticalScrollIndicator={false}
+        ListEmptyComponent={() => (
+          <View style={styles.empty}>
+            <MaterialIcons name="category" size={48} color={colors.textSubtle} />
+            <Text style={styles.emptyText}>Aún no hay categorías</Text>
+          </View>
+        )}
+        renderItem={({ item }) => (
+          <CardCategory
+            id={item._id}
+            name={item.name}
+            description={item.description}
+            deleteCategory={deleteCategory}
+          />
+        )}
+      />
+
       {/* Boton para abrir el modal */}
       <Pressable
-        style={styles.btnOpenModal}
+        style={({ pressed }) => [styles.btnOpenModal, pressed && styles.pressed]}
         onPress={() => setIsVisible(!isVisible)}
+        accessibilityLabel="Nueva categoría"
       >
-        <Text style={styles.TextbtnOpenModal}>+</Text>
+        <MaterialIcons name="add" size={30} color="white" />
       </Pressable>
 
 
@@ -110,132 +122,226 @@ export default function CategoryModule() {
       <Modal
         visible={isVisible}
         animationType="slide"
+        onRequestClose={() => setIsVisible(false)}
       >
+        <SafeAreaView style={styles.modalContainer}>
+          <View style={styles.headerModal}>
+            <Text style={styles.headerModalTitle}>Nueva categoría</Text>
 
-        <View style={styles.headerModal}>
-          <Text style={styles.TextbtnCloseModal}>Nueva Categoria</Text>
+            <Pressable
+              onPress={() => setIsVisible(!isVisible)}
+              hitSlop={10}
+              style={styles.btnClose}
+              accessibilityLabel="Cerrar"
+            >
+              <MaterialIcons name="close" size={22} color={colors.text} />
+            </Pressable>
+          </View>
 
-          <Pressable
-            onPress={() => setIsVisible(!isVisible)}
+          <KeyboardAvoidingView
+            style={styles.flex}
+            behavior={Platform.OS === "ios" ? "padding" : undefined}
           >
-            <Text style={styles.TextbtnCloseModal}>X</Text>
-          </Pressable>
-        </View>
+            <ScrollView contentContainerStyle={styles.BodyModal} keyboardShouldPersistTaps="handled">
 
-        <View style={styles.BodyModal}>
+              {/* FORMULARIO */}
 
-          {/* FORMULARIO */}
-
-          <Text style={styles.labels}>Nombre categoría</Text>
-          <TextInput
-            style={styles.inputs}
-            value={nameCategory}
-            onChangeText={setNameCategory}
-          />
+              <Text style={styles.labels}>Nombre categoría</Text>
+              <TextInput
+                style={styles.inputs}
+                value={nameCategory}
+                onChangeText={setNameCategory}
+                placeholder="Ej: Tecnología"
+                placeholderTextColor={colors.textSubtle}
+              />
 
 
-          <Text style={styles.labels}>Descripción</Text>
-          <TextInput
-            style={styles.inputs}
-            value={descriptionCategory}
-            onChangeText={setDescriptionCategory}
-          />
+              <Text style={styles.labels}>Descripción</Text>
+              <TextInput
+                style={[styles.inputs, styles.textArea]}
+                value={descriptionCategory}
+                onChangeText={setDescriptionCategory}
+                placeholder="Describe brevemente la categoría"
+                placeholderTextColor={colors.textSubtle}
+                multiline
+              />
 
-          <Text style={styles.labels}>Url Imagen categoría</Text>
-          <TextInput
-            style={styles.inputs}
-            value={imageCategory}
-            onChangeText={setImageCategory}
-            placeholder="https://..."
-          />
+              <Text style={styles.labels}>Url Imagen categoría</Text>
+              <TextInput
+                style={styles.inputs}
+                value={imageCategory}
+                onChangeText={setImageCategory}
+                placeholder="https://..."
+                placeholderTextColor={colors.textSubtle}
+                autoCapitalize="none"
+                keyboardType="url"
+              />
+            </ScrollView>
 
-
-          {/* Boton de guardar los datos */}
-          <Pressable
-            onPress={saveDataCategory}
-            style={styles.btnSaveData}
-          >
-            <Text style={styles.TextbtnCloseModal}>GUARDAR DATOS</Text>
-          </Pressable>
-        </View>
+            {/* Boton de guardar los datos */}
+            <View style={styles.footerModal}>
+              <Pressable
+                onPress={saveDataCategory}
+                style={({ pressed }) => [styles.btnSaveData, pressed && styles.pressed]}
+              >
+                <Text style={styles.textBtnSave}>Guardar categoría</Text>
+              </Pressable>
+            </View>
+          </KeyboardAvoidingView>
+        </SafeAreaView>
       </Modal>
-    </View>
+    </SafeAreaView>
   )
 }
 
 
 
 const styles = StyleSheet.create({
-  content: {
-    flex: 1,
-    padding: 12
+  flex: {
+    flex: 1
   },
 
-  title:
-  {
-    fontSize: 22,
-    fontWeight: 'bold',
-    marginBottom: 10
+  content: {
+    flex: 1,
+    backgroundColor: colors.background
+  },
+
+  header: {
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 12
+  },
+
+  title: {
+    fontSize: 28,
+    fontWeight: '800',
+    color: colors.text
+  },
+
+  subtitle: {
+    fontSize: 14,
+    color: colors.textMuted,
+    marginTop: 2
+  },
+
+  listContent: {
+    paddingHorizontal: 16,
+    paddingTop: 4,
+    paddingBottom: 100,
+    flexGrow: 1
+  },
+
+  empty: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingTop: 80,
+    gap: 10
+  },
+
+  emptyText: {
+    fontSize: 15,
+    color: colors.textMuted
   },
 
   // Boton para abrir el modal
   btnOpenModal: {
-    width: 50,
-    height: 50,
-    backgroundColor: 'black',
+    width: 58,
+    height: 58,
+    backgroundColor: colors.primary,
     position: 'absolute',
-    right: 10,
-    bottom: 20,
-    borderRadius: 30,
+    right: 20,
+    bottom: 24,
+    borderRadius: 18,
     justifyContent: 'center',
-    alignItems: 'center'
+    alignItems: 'center',
+    ...shadow,
+    shadowColor: colors.primary,
+    shadowOpacity: 0.35,
+    elevation: 6
   },
 
-  TextbtnOpenModal: {
-    fontSize: 45,
-    color: 'white'
+  pressed: {
+    opacity: 0.85,
+    transform: [{ scale: 0.97 }]
+  },
+
+  modalContainer: {
+    flex: 1,
+    backgroundColor: colors.surface
   },
 
   headerModal: {
-    height: 50,
-    backgroundColor: 'red',
     flexDirection: 'row',
-    justifyContent: 'space-around',
-    alignItems: 'center'
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border
   },
 
-  TextbtnCloseModal: {
+  headerModalTitle: {
     fontSize: 20,
-    color: 'white'
+    fontWeight: '700',
+    color: colors.text
+  },
+
+  btnClose: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: colors.background,
+    justifyContent: 'center',
+    alignItems: 'center'
   },
 
   BodyModal: {
-    padding: 15,
-    flex: 1,
+    padding: 20
   },
 
   labels: {
-    fontSize: 18,
-    color: 'gray',
-    marginTop: 15
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.text,
+    marginTop: 18,
+    marginBottom: 8
   },
 
   inputs: {
-    border: '1px solid gray',
-    borderRadius: 4,
-    height: 40, 
-    paddingLeft:15
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.background,
+    borderRadius: 12,
+    height: 48,
+    paddingHorizontal: 14,
+    fontSize: 15,
+    color: colors.text
+  },
+
+  textArea: {
+    height: 96,
+    paddingTop: 12,
+    textAlignVertical: 'top'
+  },
+
+  footerModal: {
+    padding: 20,
+    borderTopWidth: 1,
+    borderTopColor: colors.border
   },
 
   btnSaveData: {
-    position: 'absolute',
-    bottom: 40,
-    backgroundColor: 'blue',
-    width: '90%',
-    padding: 8,
-    borderRadius: 10,
+    backgroundColor: colors.primary,
+    height: 52,
+    borderRadius: 14,
     justifyContent: 'center',
     alignItems: 'center'
+  },
 
+  textBtnSave: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: '700'
   }
 })
